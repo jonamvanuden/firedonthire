@@ -109,6 +109,8 @@ The site exposes an MCP connector at `/connector/mcp`, so Claude can post articl
    `https://firedonthire.com/connector/mcp?key=<MCP_SECRET>`
 3. In a new chat: paste an article and say e.g. *“post this as a draft, narrative cost-savings”*.
 
+Cover images: `create_post` / `update_post` accept `coverImageUrl` (public https image, downloaded into Media) or `coverImageBase64`, plus `coverImageAlt`; `removeCover` on update. JPG/PNG/WebP/GIF/AVIF, max 10 MB, private/internal URLs blocked.
+
 Tools: `add_ideas`, `list_ideas`, `create_post` (Markdown → rich text, draft by default), `update_post`, `list_posts`, `list_narratives`,
 `get_stats` (narrative performance, no personal data).
 Treat the connector URL like a password — anyone with it can publish. Rotate `MCP_SECRET` if it leaks.

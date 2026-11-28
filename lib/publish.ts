@@ -1,5 +1,6 @@
 import { convertMarkdownToLexical, editorConfigFactory } from "@payloadcms/richtext-lexical";
 import { getPayloadClient } from "./content";
+import { resolveCover } from "./images";
 
 export const ARTS = ["agents", "workflow", "strategy"] as const;
 
@@ -15,6 +16,10 @@ export type PublishInput = {
   art?: (typeof ARTS)[number];
   publish?: boolean; // false = draft
   publishedAt?: string;
+  coverImageUrl?: string; // public image URL — downloaded into the Media library
+  coverImageBase64?: string; // or raw base64 / data: URL
+  coverImageAlt?: string;
+  removeCover?: boolean;
 };
 
 import { slugify } from "./slugify";
@@ -94,6 +99,7 @@ export async function createPost(input: PublishInput) {
   if (exists.totalDocs) throw new Error(`A post with slug "${slug}" already exists. Use update_post instead.`);
 
   const words = stripMd(body).split(" ").length;
+  const coverImage = await resolveCover(input);
   const doc: any = await payload.create({
     collection: "posts",
     draft: !input.publish,
@@ -106,6 +112,7 @@ export async function createPost(input: PublishInput) {
       narrative: await narrativeId(input.narrative),
       readTime: input.readTime ?? Math.max(1, Math.round(words / 220)),
       art: input.art ?? "agents",
+      coverImage,
       publishedAt: input.publishedAt ?? new Date().toISOString(),
       content: await toLexical(body),
       _status: input.publish ? "published" : "draft",
@@ -135,6 +142,9 @@ export async function updatePost(slug: string, input: Partial<PublishInput>) {
   if (input.narrative) data.narrative = await narrativeId(input.narrative);
   if (input.publishedAt) data.publishedAt = input.publishedAt;
   if (input.publish !== undefined) data._status = input.publish ? "published" : "draft";
+  const cover = await resolveCover(input);
+  if (cover !== undefined) data.coverImage = cover;
+  else if (input.removeCover) data.coverImage = null;
 
   const doc: any = await payload.update({
     collection: "posts",
@@ -167,6 +177,7 @@ function summary(doc: any) {
     category: typeof doc.category === "object" ? doc.category?.name : doc.category,
     tags: Array.isArray(doc.tags) ? doc.tags.map((t: any) => (typeof t === "object" ? t.name : t)) : [],
     narrative: typeof doc.narrative === "object" ? doc.narrative?.slug : doc.narrative,
+    coverImage: typeof doc.coverImage === "object" && doc.coverImage ? doc.coverImage.url : doc.coverImage ?? null,
     url: `${site}/blog/${doc.slug}`,
     editUrl: `${site}/admin/collections/posts/${doc.id}`,
   };

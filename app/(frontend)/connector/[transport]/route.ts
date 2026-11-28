@@ -31,6 +31,16 @@ const mcp = createMcpHandler(
         slug: z.string().optional(),
         art: z.enum(ARTS).optional().describe("Built-in cover art: agents | workflow | strategy"),
         readTime: z.number().int().min(1).max(60).optional(),
+        coverImageUrl: z
+          .string()
+          .url()
+          .optional()
+          .describe("Public https URL of a cover image (JPG/PNG/WebP). Downloaded and stored in the Media library."),
+        coverImageBase64: z
+          .string()
+          .optional()
+          .describe("Alternative to coverImageUrl: image as base64 or data: URL (max 10 MB)."),
+        coverImageAlt: z.string().max(200).optional().describe("Alt text describing the image"),
         publish: z.boolean().default(false).describe("true = publish live now, false = draft"),
         publishedAt: z.string().optional().describe("ISO date to show on the post"),
       },
@@ -45,7 +55,7 @@ const mcp = createMcpHandler(
 
     server.tool(
       "update_post",
-      "Update an existing post by slug (replace content, change metadata, publish or unpublish).",
+      "Update an existing post by slug: replace content, change metadata, set/replace/remove the cover image, publish or unpublish.",
       {
         slug: z.string(),
         markdown: z.string().optional(),
@@ -55,6 +65,17 @@ const mcp = createMcpHandler(
         tags: z.array(z.string()).max(15).optional().describe("Replaces all tags"),
         narrative: z.string().optional(),
         art: z.enum(ARTS).optional(),
+        coverImageUrl: z
+          .string()
+          .url()
+          .optional()
+          .describe("Public https URL of a cover image (JPG/PNG/WebP). Downloaded and stored in the Media library."),
+        coverImageBase64: z
+          .string()
+          .optional()
+          .describe("Alternative to coverImageUrl: image as base64 or data: URL (max 10 MB)."),
+        coverImageAlt: z.string().max(200).optional().describe("Alt text describing the image"),
+        removeCover: z.boolean().optional().describe("Remove the cover image (falls back to built-in art)"),
         publish: z.boolean().optional(),
         publishedAt: z.string().optional(),
       },
