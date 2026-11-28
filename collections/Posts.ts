@@ -1,13 +1,12 @@
 import type { CollectionConfig } from "payload";
 
 import { slugify } from "../lib/slugify";
-import { composeTweet, postToX, xConfigured } from "../lib/x";
 
 export const Posts: CollectionConfig = {
   slug: "posts",
   admin: {
     useAsTitle: "title",
-    defaultColumns: ["title", "category", "generatedBy", "publishedAt", "_status"],
+    defaultColumns: ["title", "category", "publishedAt", "_status"],
     preview: (doc) => `/blog/${doc.slug}`,
   },
   versions: { drafts: true },
@@ -27,33 +26,6 @@ export const Posts: CollectionConfig = {
           req.payload.logger.error(e);
         }
         return doc;
-      },
-      // Approval flow: when you publish a post that has tweet text, post it to X once.
-      async ({ doc, req, context }) => {
-        if (context?.skipTweet) return doc;
-        if (doc._status !== "published" || !doc.tweetText?.trim() || doc.tweetedAt) return doc;
-        if (!xConfigured()) return doc;
-        const site = process.env.NEXT_PUBLIC_SITE_URL || "https://firedonthire.com";
-        const link = `${site}/blog/${doc.slug}?utm_source=x&utm_medium=social&utm_campaign=rainmaker${
-          typeof doc.narrative === "object" && doc.narrative?.slug ? `&utm_content=${doc.narrative.slug}` : ""
-        }`;
-        let data: Record<string, unknown>;
-        try {
-          const tweet = await postToX(composeTweet(doc.tweetText, link));
-          data = { tweetedAt: new Date().toISOString(), tweetUrl: tweet.url, tweetError: null };
-          req.payload.logger.info(`Tweeted ${doc.slug}: ${tweet.url}`);
-        } catch (e) {
-          data = { tweetError: e instanceof Error ? e.message : String(e) };
-          req.payload.logger.error(e);
-        }
-        await req.payload.update({
-          collection: "posts",
-          id: doc.id,
-          data: data as any,
-          context: { skipTweet: true },
-          req,
-        });
-        return { ...doc, ...data };
       },
     ],
   },
@@ -109,26 +81,5 @@ export const Posts: CollectionConfig = {
       ],
     },
     { name: "content", type: "richText", required: true },
-    {
-      type: "collapsible",
-      label: "X / Twitter",
-      admin: { position: "sidebar" },
-      fields: [
-        {
-          name: "tweetText",
-          type: "textarea",
-          maxLength: 250,
-          admin: { description: "Posted to X when you publish (link is added automatically). Leave empty to skip." },
-        },
-        { name: "tweetUrl", type: "text", admin: { readOnly: true } },
-        { name: "tweetedAt", type: "date", admin: { readOnly: true } },
-        { name: "tweetError", type: "text", admin: { readOnly: true, description: "Clear tweetedAt + this to retry" } },
-      ],
-    },
-    {
-      name: "generatedBy",
-      type: "text",
-      admin: { position: "sidebar", readOnly: true, description: "e.g. rainmaker — written by the agent" },
-    },
   ],
 };
