@@ -43,6 +43,9 @@ export default async function Dashboard({ searchParams }: Props) {
           <a href="/dashboard/leads.csv" className="btn btn-outline btn-sm">
             Export leads
           </a>
+          <a href="/dashboard/subscribers.csv" className="btn btn-outline btn-sm">
+            Export subscribers
+          </a>
           <Link href="/admin" className="btn btn-outline btn-sm">
             Open CMS
           </Link>
@@ -56,7 +59,7 @@ export default async function Dashboard({ searchParams }: Props) {
         <Kpi label="Avg. read time" value={secs(avgRead(t))} />
         <Kpi label="CTA clicks" value={t.cta} hint={`${pct(ctr(t))} click rate`} />
         <Kpi label="Leads" value={t.leads} hint={`${pct(conv(t))} of views · ${d.openLeads} new`} accent />
-        <Kpi label="Newsletter sign-ups" value={t.newsletter} />
+        <Kpi label="Newsletter sign-ups" value={t.newsletter} hint={`${d.subscribers} subscribers total`} />
         <Kpi label="Likes · Comments" value={`${t.likes} · ${t.comments}`} />
       </div>
 

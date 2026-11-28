@@ -13,6 +13,7 @@ import { Likes } from "./collections/Likes";
 import { Narratives } from "./collections/Narratives";
 import { Events } from "./collections/Events";
 import { Leads } from "./collections/Leads";
+import { Subscribers } from "./collections/Subscribers";
 import { Ideas } from "./collections/Ideas";
 import { Categories } from "./collections/Categories";
 import { Tags } from "./collections/Tags";
@@ -41,7 +42,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Posts, Categories, Tags, Ideas, Narratives, Leads, Comments, Likes, Events, Media, Users],
+  collections: [Posts, Categories, Tags, Ideas, Narratives, Leads, Subscribers, Comments, Likes, Events, Media, Users],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },

@@ -58,7 +58,7 @@ export async function getDashboardData(days: number) {
   since.setUTCHours(0, 0, 0, 0);
   const sinceIso = since.toISOString();
 
-  const [eventsRes, leadsRes, narrRes, postsRes, allLeadsNew, catRes] = await Promise.all([
+  const [eventsRes, leadsRes, narrRes, postsRes, allLeadsNew, catRes, subsTotal] = await Promise.all([
     payload.find({
       collection: "events",
       where: { createdAt: { greater_than_equal: sinceIso } },
@@ -76,6 +76,7 @@ export async function getDashboardData(days: number) {
     payload.find({ collection: "posts", pagination: false, depth: 0 }),
     payload.count({ collection: "leads", where: { status: { equals: "new" } } }),
     payload.find({ collection: "categories", pagination: false, depth: 0 }),
+    payload.count({ collection: "subscribers", where: { status: { not_equals: "unsubscribed" } } }),
   ]);
 
   const events = eventsRes.docs as any[];
@@ -181,6 +182,7 @@ export async function getDashboardData(days: number) {
     uniqueVisitors: visitors.size,
     consentRate: totals.views ? consentedViews / totals.views : 0,
     openLeads: allLeadsNew.totalDocs,
+    subscribers: subsTotal.totalDocs,
     narratives: sortRows(byNarrative),
     variants: sortRows(byVariant),
     categories: sortRows(byCategory),

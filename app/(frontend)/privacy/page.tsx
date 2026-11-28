@@ -62,7 +62,11 @@ export default function PrivacyPage() {
       </p>
 
       <h2>8. Newsletter</h2>
-      <p>[Describe your newsletter provider and double opt-in once connected.]</p>
+      <p>
+        If you subscribe, we store your email address, the time of your consent and the page you signed up on, to send
+        you new articles (Art. 6(1)(a) GDPR). You can unsubscribe at any time; we then delete your address.
+        [Add your email provider and the double opt-in confirmation once connected.]
+      </p>
 
       <h2>9. Fonts</h2>
       <p>Fonts are hosted on our own server; no connection to Google is made.</p>

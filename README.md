@@ -129,5 +129,5 @@ Never uploaded / never deleted on the server: `.env`, `media/`, `migrations/`.
 Schema changes: on the server run `npx payload migrate:create <name>` once; deploys then apply them.
 
 ## Still TODO
-- `/api/subscribe` just logs — hook up your newsletter provider (with double opt-in).
+- Newsletter subscribers are stored in CMS → Marketing → Subscribers (status *pending*). Connect an email provider for double opt-in before sending.
 - Fill in `/imprint` and `/privacy`.
