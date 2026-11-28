@@ -18,8 +18,8 @@ export default function Newsletter() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, path: location.pathname, ...pageContext() }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Something went wrong");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Sorry, that didn't work. Please try again later.");
       setStatus("done");
       setMessage("You're in! Watch your inbox.");
       setEmail("");

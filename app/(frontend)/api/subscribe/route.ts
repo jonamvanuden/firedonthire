@@ -13,6 +13,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
   }
 
+  try {
   const payload = await getPayloadClient();
   const existing = await payload.find({
     collection: "subscribers",
@@ -48,6 +49,11 @@ export async function POST(req: Request) {
       id: found.id,
       data: { status: "pending", consentAt: new Date().toISOString() } as any,
     });
+  }
+
+  } catch (e) {
+    console.error("[subscribe] failed", e);
+    return NextResponse.json({ error: "Sorry, that didn't work. Please try again later." }, { status: 500 });
   }
 
   // Same answer whether new or existing — doesn't reveal who is subscribed.
