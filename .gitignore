@@ -1,0 +1,8 @@
+node_modules
+.next
+.env
+.env*.local
+media
+migrations
+*.tsbuildinfo
+.DS_Store
