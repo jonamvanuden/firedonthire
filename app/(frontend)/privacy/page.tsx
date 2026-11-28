@@ -71,10 +71,21 @@ export default function PrivacyPage() {
       <h2>9. Fonts</h2>
       <p>Fonts are hosted on our own server; no connection to Google is made.</p>
 
-      <h2>10. Your rights</h2>
+      <h2 id="delete-data">10. Delete your data</h2>
+      <p>
+        You can delete your own comments at any time on the article page. To delete all data we hold about you —
+        your comments, likes, sign-in details (from Google, Facebook, LinkedIn or X), newsletter subscription or
+        contact inquiry — email{" "}
+        <a href="mailto:che.firedonthire@gmail.com?subject=Delete%20my%20data">che.firedonthire@gmail.com</a> with the
+        subject “Delete my data” and the email address or account you used. We delete everything within 30 days and
+        confirm by email. If you signed in with Facebook, you can also remove FireDontHire under Facebook → Settings →
+        Apps and Websites.
+      </p>
+
+      <h2>11. Your rights</h2>
       <p>
         You have the right to access, rectification, erasure, restriction, data portability and objection (Art. 15–21
-        GDPR), and to lodge a complaint with a supervisory authority. Contact: [email].
+        GDPR), and to lodge a complaint with a supervisory authority. Contact: che.firedonthire@gmail.com.
       </p>
     </section>
   );
