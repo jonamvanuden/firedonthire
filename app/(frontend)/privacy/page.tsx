@@ -55,7 +55,7 @@ export default function PrivacyPage() {
 
       <h2>7. Comments, likes and social sign-in</h2>
       <p>
-        To like or comment you can sign in with Google, Apple, X or Facebook. We receive your name, profile picture and
+        To like or comment you can sign in with Google, LinkedIn, X, Facebook or Apple. We receive your name, profile picture and
         an account identifier from the provider and store them with your comments and likes (Art. 6(1)(b) GDPR). A
         session cookie keeps you signed in. Profile pictures are loaded from the provider’s servers. You can delete
         your own comments at any time.

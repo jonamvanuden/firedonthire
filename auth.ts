@@ -3,6 +3,7 @@ import Google from "next-auth/providers/google";
 import Apple from "next-auth/providers/apple";
 import Twitter from "next-auth/providers/twitter";
 import Facebook from "next-auth/providers/facebook";
+import LinkedIn from "next-auth/providers/linkedin";
 
 /**
  * Reader sign-in (for likes & comments). A provider is only enabled when its
@@ -10,6 +11,7 @@ import Facebook from "next-auth/providers/facebook";
  */
 const all = [
   { id: "google", name: "Google", provider: Google, env: "AUTH_GOOGLE_ID" },
+  { id: "linkedin", name: "LinkedIn", provider: LinkedIn, env: "AUTH_LINKEDIN_ID" },
   { id: "apple", name: "Apple", provider: Apple, env: "AUTH_APPLE_ID" },
   { id: "twitter", name: "X (Twitter)", provider: Twitter, env: "AUTH_TWITTER_ID" },
   { id: "facebook", name: "Facebook", provider: Facebook, env: "AUTH_FACEBOOK_ID" },
