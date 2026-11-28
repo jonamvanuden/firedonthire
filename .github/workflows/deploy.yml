@@ -53,7 +53,13 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USER || 'root' }}
         run: |
           mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          # Accept either the raw key or a one-line base64 version (base64 -w0 ~/.ssh/fdh_deploy).
+          if printf '%s' "$SSH_KEY" | grep -q "BEGIN"; then
+            printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy
+          else
+            printf '%s' "$SSH_KEY" | tr -d '\r\n ' | base64 -d > ~/.ssh/id_deploy
+          fi
+          chmod 600 ~/.ssh/id_deploy
           if ! ssh-keygen -y -f ~/.ssh/id_deploy >/dev/null 2>&1; then
             echo "::error::SSH_KEY is not a valid PRIVATE key. Paste the full output of 'cat ~/.ssh/fdh_deploy' (not the .pub file), including the BEGIN/END lines."
             exit 1
