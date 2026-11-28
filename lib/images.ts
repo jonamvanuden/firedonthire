@@ -69,28 +69,57 @@ async function store(buf: Buffer, mimetype: string, nameHint: string, alt?: stri
   return { id: doc.id as number | string, url: doc.url as string };
 }
 
-/** Downloads a public image and stores it in the Media library. */
+/** Detects the real image type from the file's first bytes. */
+function sniff(buf: Buffer): string | null {
+  if (buf.length < 12) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
+  if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+  if (buf.subarray(0, 4).toString("ascii") === "RIFF" && buf.subarray(8, 12).toString("ascii") === "WEBP") return "image/webp";
+  if (buf.subarray(0, 4).toString("ascii") === "GIF8") return "image/gif";
+  if (buf.subarray(4, 12).toString("ascii").startsWith("ftypavi")) return "image/avif";
+  return null;
+}
+
+/** Downloads a public image (following up to 5 redirects, each re-checked) and stores it in Media. */
 export async function uploadImageFromUrl(url: string, alt?: string) {
-  const u = await assertPublicUrl(url);
-  const res = await fetch(u, {
-    redirect: "error",
-    signal: AbortSignal.timeout(20000),
-    headers: { "User-Agent": "FireDontHire-ImageFetcher/1.0", Accept: "image/*" },
-  });
-  if (!res.ok) throw new Error(`Image download failed (${res.status}).`);
+  let current = url;
+  let res: Response | null = null;
+  for (let hop = 0; hop <= 5; hop++) {
+    const u = await assertPublicUrl(current);
+    res = await fetch(u, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(20000),
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; FireDontHire-ImageFetcher/1.0)",
+        Accept: "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8",
+      },
+    });
+    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
+      current = new URL(res.headers.get("location")!, u).toString();
+      continue;
+    }
+    break;
+  }
+  if (!res) throw new Error("Image download failed.");
+  if (res.status >= 300 && res.status < 400) throw new Error("Too many redirects for image URL.");
+  if (!res.ok) throw new Error(`Image download failed (HTTP ${res.status}).`);
   const len = Number(res.headers.get("content-length") ?? 0);
   if (len > MAX_BYTES) throw new Error("Image is larger than 10 MB.");
-  const mimetype = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
   const buf = Buffer.from(await res.arrayBuffer());
-  const nameHint = decodeURIComponent(u.pathname.split("/").pop() || "cover");
+  const declared = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  const mimetype = sniff(buf) ?? declared;
+  if (declared.startsWith("text/html") && !sniff(buf)) {
+    throw new Error("That URL is a web page, not an image. Use the direct image link (right-click the image → Copy image address).");
+  }
+  const nameHint = decodeURIComponent(new URL(current).pathname.split("/").pop() || "cover");
   return store(buf, mimetype, nameHint, alt);
 }
 
 /** Stores a base64 image (raw base64 or a data: URL). */
 export async function uploadImageFromBase64(data: string, alt?: string, filename = "cover") {
   const m = data.match(/^data:([^;]+);base64,(.*)$/s);
-  const mimetype = (m?.[1] ?? guessMime(filename)).toLowerCase();
   const buf = Buffer.from((m?.[2] ?? data).replace(/\s+/g, ""), "base64");
+  const mimetype = sniff(buf) ?? (m?.[1] ?? guessMime(filename)).toLowerCase();
   return store(buf, mimetype, filename, alt);
 }
 
