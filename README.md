@@ -130,6 +130,17 @@ Repo settings → **Secrets and variables → Actions**:
 Never uploaded / never deleted on the server: `.env`, `media/`, `migrations/`.
 Schema changes: on the server run `npx payload migrate:create <name>` once; deploys then apply them.
 
+## Agent API (Rainmaker) & X posting
+
+Agents authenticate with `Authorization: Bearer $PUBLISH_API_KEY`:
+- `POST /api/agent/claim` → next idea (top of Shaping, else Brain dump), moved to Drafting. 204 = backlog empty.
+- `POST /api/agent/release` `{id, error}` → put an idea back with the error noted.
+- `GET /api/agent/context` → existing posts, categories, tags, narratives.
+- `POST /api/publish` with `publish:false, ideaId, tweetText, generatedBy:"rainmaker"` → draft linked to the idea.
+
+**Approval flow:** drafts never go live by themselves. Publishing a post in `/admin` that has *Tweet text*
+posts it to X once (with a UTM-tagged link) and stores the tweet URL on the post. Needs `X_API_*` keys in `.env`.
+
 ## Still TODO
 - Newsletter subscribers are stored in CMS → Marketing → Subscribers (status *pending*). Connect an email provider for double opt-in before sending.
 - Fill in `/imprint` and `/privacy`.
