@@ -41,6 +41,7 @@ const mcp = createMcpHandler(
           .optional()
           .describe("Alternative to coverImageUrl: image as base64 or data: URL (max 10 MB)."),
         coverImageAlt: z.string().max(200).optional().describe("Alt text describing the image"),
+        tweetText: z.string().max(250).optional().describe("Tweet posted to X when the article is published (link added automatically)"),
         publish: z.boolean().default(false).describe("true = publish live now, false = draft"),
         publishedAt: z.string().optional().describe("ISO date to show on the post"),
       },
@@ -75,6 +76,7 @@ const mcp = createMcpHandler(
           .optional()
           .describe("Alternative to coverImageUrl: image as base64 or data: URL (max 10 MB)."),
         coverImageAlt: z.string().max(200).optional().describe("Alt text describing the image"),
+        tweetText: z.string().max(250).optional().describe("Tweet posted to X when the article is published (link added automatically)"),
         removeCover: z.boolean().optional().describe("Remove the cover image (falls back to built-in art)"),
         publish: z.boolean().optional(),
         publishedAt: z.string().optional(),

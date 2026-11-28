@@ -20,6 +20,9 @@ export type PublishInput = {
   coverImageBase64?: string; // or raw base64 / data: URL
   coverImageAlt?: string;
   removeCover?: boolean;
+  tweetText?: string; // posted to X when the post is published
+  ideaId?: number | string; // link the idea from the board (moves it to Drafting)
+  generatedBy?: string; // e.g. "rainmaker"
 };
 
 import { slugify } from "./slugify";
@@ -113,11 +116,19 @@ export async function createPost(input: PublishInput) {
       readTime: input.readTime ?? Math.max(1, Math.round(words / 220)),
       art: input.art ?? "agents",
       coverImage,
+      tweetText: input.tweetText?.slice(0, 250),
+      generatedBy: input.generatedBy,
       publishedAt: input.publishedAt ?? new Date().toISOString(),
       content: await toLexical(body),
       _status: input.publish ? "published" : "draft",
     } as any,
   });
+
+  if (input.ideaId != null) {
+    await payload
+      .update({ collection: "ideas", id: input.ideaId, data: { post: doc.id, stage: "drafting" } as any })
+      .catch((e) => payload.logger.error(e));
+  }
 
   return summary(doc);
 }
@@ -141,6 +152,7 @@ export async function updatePost(slug: string, input: Partial<PublishInput>) {
   if (input.art) data.art = input.art;
   if (input.narrative) data.narrative = await narrativeId(input.narrative);
   if (input.publishedAt) data.publishedAt = input.publishedAt;
+  if (input.tweetText !== undefined) data.tweetText = input.tweetText.slice(0, 250);
   if (input.publish !== undefined) data._status = input.publish ? "published" : "draft";
   const cover = await resolveCover(input);
   if (cover !== undefined) data.coverImage = cover;
