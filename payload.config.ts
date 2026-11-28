@@ -24,7 +24,13 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
-    meta: { titleSuffix: " · FireDontHire" },
+    meta: {
+      titleSuffix: " · FireDontHire",
+      icons: [
+        { rel: "icon", type: "image/svg+xml", url: "/favicon.svg" },
+        { rel: "apple-touch-icon", url: "/apple-touch-icon.png" },
+      ],
+    },
     components: {
       afterNavLinks: ["/components/admin/AdminNavLinks"],
       views: {

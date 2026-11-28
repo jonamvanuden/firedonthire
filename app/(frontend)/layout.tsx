@@ -21,7 +21,16 @@ export const metadata: Metadata = {
   },
   description:
     "A practical blog for companies that want to use AI and automation to get more done with fewer people.",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "48x48" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
 };
+
+export const viewport = { themeColor: "#ff5a1f" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
