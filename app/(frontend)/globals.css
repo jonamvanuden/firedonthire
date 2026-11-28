@@ -72,10 +72,9 @@ code { background: var(--soft); padding: 2px 6px; border-radius: 6px; }
 }
 .header-inner { display: flex; align-items: center; height: 82px; gap: 32px; }
 .logo { display: inline-flex; align-items: center; gap: 8px; }
-.logo-text {
-  font-size: 34px; font-weight: 800; letter-spacing: -0.045em;
-  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+.logo-text { display: inline-flex; font-size: 34px; font-weight: 800; letter-spacing: -0.045em; }
+.logo-fire { color: var(--ink); }
+.logo-rest { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .main-nav { display: flex; gap: 56px; margin: 0 auto; }
 .nav-link { position: relative; font-size: 19px; font-weight: 500; color: var(--ink); padding: 26px 12px; }
 .nav-link.active { font-weight: 700; }
