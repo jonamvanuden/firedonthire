@@ -1,6 +1,6 @@
 import { convertMarkdownToLexical, editorConfigFactory } from "@payloadcms/richtext-lexical";
 import { getPayloadClient } from "./content";
-import { resolveCover } from "./images";
+import { resolveCover, type ChatFileRef } from "./images";
 
 export const ARTS = ["agents", "workflow", "strategy"] as const;
 
@@ -16,6 +16,7 @@ export type PublishInput = {
   art?: (typeof ARTS)[number];
   publish?: boolean; // false = draft
   publishedAt?: string;
+  coverImageFile?: ChatFileRef | null; // image attached in ChatGPT (openai/fileParams)
   coverImageUrl?: string; // public image URL — downloaded into the Media library
   coverImageBase64?: string; // or raw base64 / data: URL
   coverImageAlt?: string;

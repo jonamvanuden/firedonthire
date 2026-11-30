@@ -15,13 +15,35 @@ const fail = (e: unknown) => ({
   content: [{ type: "text" as const, text: e instanceof Error ? e.message : String(e) }],
 });
 
+/**
+ * ChatGPT passes images the user attached in chat as { download_url, file_id }
+ * for params listed in `_meta["openai/fileParams"]`. Other clients (Claude)
+ * don't fill it and keep using coverImageUrl / coverImageBase64.
+ */
+const coverImageFile = z
+  .object({
+    download_url: z.string().url(),
+    file_id: z.string(),
+    mime_type: z.string().optional(),
+    file_name: z.string().optional(),
+  })
+  .passthrough()
+  .nullable()
+  .optional()
+  .describe("Cover image the user attached in the chat (ChatGPT file attachment). Takes priority over coverImageUrl/coverImageBase64.");
+const fileMeta = { "openai/fileParams": ["coverImageFile"] };
+
 const mcp = createMcpHandler(
   (server) => {
-    server.tool(
+    server.registerTool(
       "create_post",
-      "Create a FireDontHire blog post from Markdown. Saves as a draft unless publish=true. " +
-        "Title can be given or taken from a leading '# Heading'. Excerpt and read time are generated if omitted.",
       {
+        _meta: fileMeta,
+        description:
+          "Create a FireDontHire blog post from Markdown. Saves as a draft unless publish=true. " +
+        "Title can be given or taken from a leading '# Heading'. Excerpt and read time are generated if omitted.",
+        inputSchema: {
+        coverImageFile,
         markdown: z.string().min(50).describe("Full article in Markdown (## headings, lists, links, bold…)"),
         title: z.string().optional(),
         excerpt: z.string().max(300).optional().describe("1–2 sentence teaser shown on cards"),
@@ -44,6 +66,7 @@ const mcp = createMcpHandler(
         tweetText: z.string().max(250).optional().describe("Tweet posted to X when the article is published (link added automatically)"),
         publish: z.boolean().default(false).describe("true = publish live now, false = draft"),
         publishedAt: z.string().optional().describe("ISO date to show on the post"),
+        },
       },
       async (args) => {
         try {
@@ -54,10 +77,14 @@ const mcp = createMcpHandler(
       }
     );
 
-    server.tool(
+    server.registerTool(
       "update_post",
-      "Update an existing post by slug: replace content, change metadata, set/replace/remove the cover image, publish or unpublish.",
       {
+        _meta: fileMeta,
+        description:
+          "Update an existing post by slug: replace content, change metadata, set/replace/remove the cover image, publish or unpublish.",
+        inputSchema: {
+        coverImageFile,
         slug: z.string(),
         markdown: z.string().optional(),
         title: z.string().optional(),
@@ -80,6 +107,7 @@ const mcp = createMcpHandler(
         removeCover: z.boolean().optional().describe("Remove the cover image (falls back to built-in art)"),
         publish: z.boolean().optional(),
         publishedAt: z.string().optional(),
+        },
       },
       async ({ slug, ...rest }) => {
         try {

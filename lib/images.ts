@@ -81,7 +81,7 @@ function sniff(buf: Buffer): string | null {
 }
 
 /** Downloads a public image (following up to 5 redirects, each re-checked) and stores it in Media. */
-export async function uploadImageFromUrl(url: string, alt?: string) {
+export async function uploadImageFromUrl(url: string, alt?: string, fileName?: string) {
   let current = url;
   let res: Response | null = null;
   for (let hop = 0; hop <= 5; hop++) {
@@ -111,7 +111,7 @@ export async function uploadImageFromUrl(url: string, alt?: string) {
   if (declared.startsWith("text/html") && !sniff(buf)) {
     throw new Error("That URL is a web page, not an image. Use the direct image link (right-click the image → Copy image address).");
   }
-  const nameHint = decodeURIComponent(new URL(current).pathname.split("/").pop() || "cover");
+  const nameHint = fileName || decodeURIComponent(new URL(current).pathname.split("/").pop() || "cover");
   return store(buf, mimetype, nameHint, alt);
 }
 
@@ -128,8 +128,19 @@ function guessMime(name: string) {
   return ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : ext === "gif" ? "image/gif" : ext === "avif" ? "image/avif" : "image/jpeg";
 }
 
+/** A file attached in ChatGPT, passed to the tool via `openai/fileParams`. */
+export type ChatFileRef = { download_url?: string; file_id?: string; mime_type?: string; file_name?: string };
+
 /** Resolves cover input to a media id (or undefined when none given). */
-export async function resolveCover(input: { coverImageUrl?: string; coverImageBase64?: string; coverImageAlt?: string }) {
+export async function resolveCover(input: {
+  coverImageFile?: ChatFileRef | null;
+  coverImageUrl?: string;
+  coverImageBase64?: string;
+  coverImageAlt?: string;
+}) {
+  const f = input.coverImageFile;
+  if (f?.download_url) return (await uploadImageFromUrl(f.download_url, input.coverImageAlt, f.file_name || "cover")).id;
+  if (f && !f.download_url) throw new Error("The attached file came without a download link — re-attach the image and try again.");
   if (input.coverImageUrl) return (await uploadImageFromUrl(input.coverImageUrl, input.coverImageAlt)).id;
   if (input.coverImageBase64) return (await uploadImageFromBase64(input.coverImageBase64, input.coverImageAlt)).id;
   return undefined;
