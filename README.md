@@ -141,6 +141,17 @@ Agents authenticate with `Authorization: Bearer $PUBLISH_API_KEY`:
 **Approval flow:** drafts never go live by themselves. Publishing a post in `/admin` that has *Tweet text*
 posts it to X once (with a UTM-tagged link) and stores the tweet URL on the post. Needs `X_API_*` keys in `.env`.
 
+## Forgot the admin password
+
+On the server:
+```bash
+cd /srv/firedonthire
+npx payload run scripts/reset-password.ts            # lists admin emails
+RESET_EMAIL=you@firedonthire.com RESET_PASSWORD='new-long-password' \
+  npx payload run scripts/reset-password.ts          # sets a new password, clears lockout
+```
+Then log in at `/admin` and open `/dashboard`.
+
 ## Still TODO
 - Newsletter subscribers are stored in CMS → Marketing → Subscribers (status *pending*). Connect an email provider for double opt-in before sending.
 - Fill in `/imprint` and `/privacy`.
